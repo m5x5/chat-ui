@@ -17,4 +17,6 @@ export interface TextGenerationContext {
 	forceMultimodal?: boolean;
 	locals: App.Locals | undefined;
 	abortController: AbortController;
+	/** Custom request headers from frontend (e.g., for custom API config) */
+	requestHeaders?: Headers;
 }

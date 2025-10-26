@@ -17,6 +17,7 @@ export async function* generate(
 		forceMultimodal,
 		locals,
 		abortController,
+		requestHeaders,
 	}: GenerateContext,
 	preprompt?: string
 ): AsyncIterable<MessageUpdate> {
@@ -29,6 +30,7 @@ export async function* generate(
 		conversationId: conv._id,
 		locals,
 		abortSignal: abortController.signal,
+		requestHeaders,
 	});
 
 	for await (const output of stream) {

@@ -21,6 +21,7 @@ export interface EndpointParameters {
 	conversationId?: ObjectId;
 	locals: App.Locals | undefined;
 	abortSignal?: AbortSignal;
+	requestHeaders?: Headers;
 }
 
 export type TextGenerationStreamOutputSimplified = TextGenerationStreamOutput & {

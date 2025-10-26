@@ -6,6 +6,8 @@ import {
 } from "$lib/types/MessageUpdate";
 
 import { page } from "$app/state";
+import { get } from "svelte/store";
+import { apiConfig } from "$lib/stores/apiConfig";
 
 type MessageUpdateRequestOptions = {
 	base: string;
@@ -38,10 +40,20 @@ export async function fetchMessageUpdates(
 
 	form.append("data", optsJSON);
 
+	// Get custom API configuration from localStorage
+	const customApiConfig = get(apiConfig);
+	const headers: HeadersInit = {};
+
+	if (customApiConfig.enabled && customApiConfig.apiKey && customApiConfig.apiProvider) {
+		headers["X-Custom-API-Key"] = customApiConfig.apiKey;
+		headers["X-Custom-API-Provider"] = customApiConfig.apiProvider;
+	}
+
 	const response = await fetch(`${opts.base}/conversation/${conversationId}`, {
 		method: "POST",
 		body: form,
 		signal: abortController.signal,
+		headers,
 	});
 
 	if (!response.ok) {

@@ -123,7 +123,26 @@ export async function endpointOai(
 			conversationId,
 			locals,
 			abortSignal,
+			requestHeaders,
 		}) => {
+			// Check for custom API configuration from frontend
+			const customApiKey = requestHeaders?.get("X-Custom-API-Key");
+			const customApiProvider = requestHeaders?.get("X-Custom-API-Provider");
+
+			// Use custom OpenAI client if custom config is provided
+			const effectiveOpenai =
+				customApiKey && customApiProvider
+					? new OpenAI({
+							apiKey: customApiKey,
+							baseURL: customApiProvider,
+							defaultHeaders: {
+								...(config.PUBLIC_APP_NAME === "HuggingChat" && { "User-Agent": "huggingchat" }),
+								...defaultHeaders,
+							},
+							defaultQuery,
+							fetch: customFetch,
+						})
+					: openai;
 			const prompt = await buildPrompt({
 				messages,
 				preprompt,
@@ -143,7 +162,7 @@ export async function endpointOai(
 				presence_penalty: parameters?.presence_penalty,
 			};
 
-			const openAICompletion = await openai.completions.create(body, {
+			const openAICompletion = await effectiveOpenai.completions.create(body, {
 				body: { ...body, ...extraBody },
 				headers: {
 					"ChatUI-Conversation-ID": conversationId?.toString() ?? "",
@@ -164,7 +183,26 @@ export async function endpointOai(
 			isMultimodal,
 			locals,
 			abortSignal,
+			requestHeaders,
 		}) => {
+			// Check for custom API configuration from frontend
+			const customApiKey = requestHeaders?.get("X-Custom-API-Key");
+			const customApiProvider = requestHeaders?.get("X-Custom-API-Provider");
+
+			// Use custom OpenAI client if custom config is provided
+			const effectiveOpenai =
+				customApiKey && customApiProvider
+					? new OpenAI({
+							apiKey: customApiKey,
+							baseURL: customApiProvider,
+							defaultHeaders: {
+								...(config.PUBLIC_APP_NAME === "HuggingChat" && { "User-Agent": "huggingchat" }),
+								...defaultHeaders,
+							},
+							defaultQuery,
+							fetch: customFetch,
+						})
+					: openai;
 			// Format messages for the chat API, handling multimodal content if supported
 			let messagesOpenAI: OpenAI.Chat.Completions.ChatCompletionMessageParam[] =
 				await prepareMessages(messages, imageProcessor, isMultimodal ?? model.multimodal);
@@ -205,7 +243,7 @@ export async function endpointOai(
 
 			// Handle both streaming and non-streaming responses with appropriate processors
 			if (streamingSupported) {
-				const openChatAICompletion = await openai.chat.completions.create(
+				const openChatAICompletion = await effectiveOpenai.chat.completions.create(
 					body as ChatCompletionCreateParamsStreaming,
 					{
 						body: { ...body, ...extraBody },
@@ -219,7 +257,7 @@ export async function endpointOai(
 				);
 				return openAIChatToTextGenerationStream(openChatAICompletion, () => routerMetadata);
 			} else {
-				const openChatAICompletion = await openai.chat.completions.create(
+				const openChatAICompletion = await effectiveOpenai.chat.completions.create(
 					body as ChatCompletionCreateParamsNonStreaming,
 					{
 						body: { ...body, ...extraBody },
